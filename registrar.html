@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EduSex | Acceso al Sistema - CECyTO</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .auth-page {
+            max-width: 900px;
+            margin: 35px auto;
+        }
+
+        .auth-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 20px;
+            background: #F5C3CE;
+            border: 3px solid var(--border);
+            border-radius: 25px 25px 0 0;
+        }
+
+        .auth-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .auth-brand img {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            padding: 5px;
+            background: #FFF9EE;
+            border: 3px solid var(--border);
+            border-radius: 18px;
+        }
+
+        .auth-brand h1 {
+            margin: 0;
+            color: var(--brown);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .auth-brand p {
+            margin: 0;
+            color: #895D63;
+            font-size: 13px;
+        }
+
+        .auth-back {
+            display: inline-block;
+            padding: 10px 18px;
+            color: var(--brown);
+            background: #FFF9EE;
+            border: 3px solid var(--border);
+            border-radius: 25px;
+            box-shadow: 0 4px 0 var(--border);
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .auth-back:hover {
+            background: var(--yellow);
+            color: var(--brown);
+            transform: translateY(-3px);
+        }
+
+        .auth-intro {
+            padding: 25px 15px;
+            text-align: center;
+            background: linear-gradient(120deg, #F6B0BE, #F7D98B);
+            border: 3px solid var(--border);
+            border-top: 0;
+        }
+
+        .auth-intro h2 {
+            color: var(--brown);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .auth-intro p {
+            margin: 0;
+            color: #875C60;
+            font-weight: 700;
+        }
+
+        .auth-card {
+            height: 100%;
+            padding: 22px;
+            background: #FFFDF6;
+            border: 3px solid #E8D5B8;
+            border-radius: 25px;
+            box-shadow: 0 5px 0 rgba(115, 79, 60, .13);
+        }
+
+        .auth-card.register-card {
+            background: #F8F5E7;
+        }
+
+        .auth-card-title {
+            margin: -22px -22px 20px;
+            padding: 15px 10px;
+            color: var(--brown);
+            background: #F5B5C3;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .register-card .auth-card-title {
+            background: #B7D58E;
+        }
+
+        .auth-card .form-label {
+            color: #754B43;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .auth-card .form-control,
+        .auth-card .form-select {
+            min-height: 45px;
+            padding: 10px 15px;
+            color: #493735;
+            background-color: #FFF9EE;
+            border: 2px solid #E5A5B2;
+            border-radius: 18px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .auth-card .form-control:focus,
+        .auth-card .form-select:focus {
+            border-color: #D97991;
+            box-shadow: 0 0 0 3px rgba(245, 169, 185, .25);
+        }
+
+        .auth-submit {
+            width: 100%;
+            padding: 12px;
+            color: #754B43;
+            background: #F5A9B9;
+            border: 3px solid var(--border);
+            border-radius: 25px;
+            box-shadow: 0 5px 0 var(--border);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .auth-submit:hover {
+            color: #754B43;
+            background: #F7E78B;
+            transform: translateY(-3px);
+        }
+
+        .register-card .auth-submit {
+            background: #A9CE7C;
+        }
+
+        .register-card .auth-submit:hover {
+            background: #F7E78B;
+        }
+
+        .auth-decoration {
+            padding: 18px;
+            margin-top: 20px;
+            text-align: center;
+            color: #965B64;
+            background: #FFE5E9;
+            border: 2px dashed #D97991;
+            border-radius: 20px;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .auth-footer {
+            padding: 20px;
+            text-align: center;
+            color: #FFE4A5;
+            background: #514546;
+            border-radius: 0 0 25px 25px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 576px) {
+            .auth-page {
+                margin: 15px auto;
+            }
+
+            .auth-header {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .auth-brand {
+                flex-direction: column;
+            }
+
+            .auth-intro h2 {
+                font-size: 25px;
+            }
+
+            .auth-card {
+                padding: 18px;
+            }
+
+            .auth-card-title {
+                margin: -18px -18px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-wrapper">
+
+        <main class="scrapbook-board auth-page">
+
+            <!-- ENCABEZADO -->
+            <header class="auth-header">
+
+                <div class="auth-brand">
+
+                    <img src="img/chubaca.png" alt="Logo CECyTO">
+
+                    <div>
+                        <h1>EduSex</h1>
+                        <p>Aprende · Cuídate · Decide</p>
+                    </div>
+
+                </div>
+
+                <a href="index.html" class="auth-back">
+                    <i class="bi bi-arrow-left"></i> Volver al inicio
+                </a>
+
+            </header>
+
+            <!-- PRESENTACIÓN -->
+            <section class="auth-intro">
+
+                <h2>♡ Tu espacio personal ♡</h2>
+
+                <p>
+                    Inicia sesión o crea tu cuenta para continuar
+                    (´｡• ᵕ •｡`)
+                </p>
+
+            </section>
+
+            <!-- ALERTAS -->
+            <div id="authAlert" class="mt-3"></div>
+
+            <!-- FORMULARIOS -->
+            <section class="p-3">
+
+                <div class="row g-4 mt-1">
+
+                    <!-- INICIAR SESIÓN -->
+                    <div class="col-md-6">
+
+                        <div class="auth-card">
+
+                            <div class="auth-card-title">
+                                (｡•̀ᴗ-)✧ Iniciar sesión
+                            </div>
+
+                            <form id="loginForm">
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Correo institucional o personal
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        id="loginEmail"
+                                        class="form-control"
+                                        placeholder="alumno@cecyto.edu.mx"
+                                        required
+                                    >
+
+                                </div>
+
+
+                                <div class="mb-4">
+
+                                    <label class="form-label">
+                                        Contraseña
+                                    </label>
+
+                                    <input
+                                        type="password"
+                                        id="loginPassword"
+                                        class="form-control"
+                                        placeholder="Ingresa tu contraseña"
+                                        required
+                                    >
+
+                                </div>
+
+                                <button type="submit" class="auth-submit">
+                                    Entrar a mi panel ♡
+                                </button>
+
+                            </form>
+
+                            <div class="auth-decoration">
+                              <br><strong>papoepremium@gmail.com</strong><br>Contraseña: <strong>123456789</strong><br>admin<br>                                
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- REGISTRO -->
+                    <div class="col-md-6">
+
+                        <div class="auth-card register-card">
+
+                            <div class="auth-card-title">
+                                (◕‿◕) Crear cuenta CECyTO
+                            </div>
+
+                            <form id="registerForm">
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Nombre completo
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="regName"
+                                        class="form-control"
+                                        placeholder="Ej. papoeis"
+                                        required
+                                    >
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Correo electrónico
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        id="regEmail"
+                                        class="form-control"
+                                        placeholder="Tu correo electrónico"
+                                        required
+                                    >
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Contraseña (mín. 6 caracteres)
+                                    </label>
+
+                                    <input
+                                        type="password"
+                                        id="regPassword"
+                                        class="form-control"
+                                        placeholder="Crea una contraseña"
+                                        minlength="6"
+                                        required
+                                    >
+
+                                </div>
+
+                                <div class="auth-decoration mb-3">Las cuentas nuevas se crean como Usuario. El perfil Administrador tiene acceso independiente y no puede solicitarse desde el registro público.</div>
+
+                                <button type="submit" class="auth-submit">
+                                    Registrarme ♡
+                                </button>
+
+                            </form>
+
+                            <div class="auth-decoration">
+                                ¡Comienza tu experiencia!
+                                (ง'̀-'́)ง
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- DECORACIÓN -->
+            <section class="bottom-note">
+
+                <span>✿</span>
+
+                <p>
+                    Tu información, tus derechos y tu bienestar
+                    son importantes. (♡)
+                </p>
+
+                <span>✿</span>
+
+            </section>
+
+            <!-- PIE DE PÁGINA -->
+            <footer class="auth-footer">
+
+                <p>
+                    ♡ EduSex · CECyTO Villa Victoria ♡
+                </p>
+
+                <p>
+                    Hecho con respeto y conocimiento.
+                    (´｡• ᵕ •｡`)
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="js/auth.js"></script>
+
+</body>
+</html>

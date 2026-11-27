@@ -1,0 +1,883 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reigen-El psíquico más grande del siglo XXI | EduSex</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .Reigen-hero {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 22px;
+            align-items: center;
+            padding: 24px;
+            margin-bottom: 20px;
+            background: #FFE8ED;
+            border: 3px solid #514546;
+            border-radius: 28px;
+            box-shadow: 0 6px 0 #D99BA8;
+        }
+
+        .Reigen-picture {
+            width: 170px;
+            height: 170px;
+            overflow: hidden;
+            background: #F7E78B;
+            border: 5px solid white;
+            outline: 3px solid #514546;
+            border-radius: 28px;
+            box-shadow: 0 5px 0 #D99BA8;
+        }
+
+        .Reigen-picture img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .Reigen-description h2 {
+            color: #754B43;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 30px;
+        }
+
+        .Reigen-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            color: #47633B;
+            background: #DCECC9;
+            border: 2px solid #9FCB78;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            background: #6FA64F;
+            border-radius: 50%;
+        }
+
+        .chat-layout {
+            display: grid;
+            grid-template-columns: 230px 1fr;
+            gap: 18px;
+        }
+
+        .chat-sidebar {
+            padding: 17px;
+            background: #FFF3D5;
+            border: 3px solid #514546;
+            border-radius: 23px;
+        }
+
+        .chat-sidebar h3 {
+            color: #754B43;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 20px;
+        }
+
+        .category-button {
+            width: 100%;
+            padding: 12px;
+            margin: 6px 0;
+            text-align: left;
+            color: #604747;
+            background: #FFFDF6;
+            border: 2px solid #D9B6A0;
+            border-radius: 15px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .category-button:hover,
+        .category-button.active {
+            background: #F5C0CE;
+            border-color: #D97991;
+            transform: translateX(3px);
+        }
+
+        .chat-main {
+            min-width: 0;
+            overflow: hidden;
+            background: #FFFDF6;
+            border: 3px solid #514546;
+            border-radius: 24px;
+        }
+
+        .chat-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 18px;
+            background: #F5B5C3;
+            border-bottom: 3px solid #514546;
+        }
+
+        .chat-topbar strong {
+            color: #754B43;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 20px;
+        }
+
+        .clear-chat {
+            padding: 7px 12px;
+            color: #754B43;
+            background: #FFF9ED;
+            border: 2px solid #514546;
+            border-radius: 18px;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .chat-messages {
+            height: 430px;
+            overflow-y: auto;
+            padding: 18px;
+            background-color: #FFF9ED;
+            background-image: radial-gradient(#EADCCB 1px, transparent 1px);
+            background-size: 17px 17px;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            margin-bottom: 18px;
+            animation: appear .3s ease;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            overflow: hidden;
+            background: #F7E78B;
+            border: 2px solid #514546;
+            border-radius: 14px;
+        }
+
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .message-content {
+            max-width: 78%;
+            padding: 13px 16px;
+            color: #604747;
+            background: #F9D5DF;
+            border: 2px solid #E5A5B2;
+            border-radius: 18px 18px 18px 4px;
+            overflow-wrap: anywhere;
+            white-space: pre-line;
+        }
+
+        .message.user .message-content {
+            color: #465C3A;
+            background: #E1EDCE;
+            border-color: #A9C98A;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .message-name {
+            display: block;
+            margin-bottom: 5px;
+            color: #9D5D60;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+        }
+
+        .typing {
+            display: none;
+            width: fit-content;
+            padding: 10px 15px;
+            margin: 0 18px 12px;
+            color: #754B43;
+            background: #F9D5DF;
+            border-radius: 18px;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .typing.visible {
+            display: block;
+        }
+
+        .chat-input-area {
+            padding: 15px;
+            background: #FFE8ED;
+            border-top: 2px dashed #D99BA8;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px 17px;
+            border: 2px solid #D97991;
+            border-radius: 25px;
+        }
+
+        .send-button {
+            padding: 10px 20px;
+            color: #754B43;
+            background: #F5A9B9;
+            border: 3px solid #514546;
+            border-radius: 25px;
+            box-shadow: 0 4px 0 #514546;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+        }
+
+        .send-button:hover {
+            background: #F7E78B;
+        }
+
+        .quick-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 15px;
+            background: #FFF4D9;
+        }
+
+        .quick-question {
+            padding: 8px 12px;
+            color: #754B43;
+            background: white;
+            border: 2px solid #D9B6A0;
+            border-radius: 20px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .quick-question:hover {
+            background: #F7E78B;
+            transform: translateY(-2px);
+        }
+
+        .otros-music-status {
+            margin-top: 12px;
+            padding: 10px 12px;
+            color: #754B43;
+            background: #FFE8ED;
+            border: 2px dashed #D97991;
+            border-radius: 14px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .otros-music-play {
+            display: none;
+            margin: 8px auto 0;
+            padding: 7px 12px;
+            color: #754B43;
+            background: #F7E78B;
+            border: 2px solid #514546;
+            border-radius: 18px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+        }
+
+        .chat-warning {
+            padding: 15px;
+            margin-top: 18px;
+            color: #665A34;
+            background: #FFF1C9;
+            border: 2px dashed #D7B94D;
+            border-radius: 18px;
+            font-size: 13px;
+        }
+
+        .chat-warning strong {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media(max-width: 750px) {
+            .chat-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-sidebar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 7px;
+            }
+
+            .chat-sidebar h3 {
+                width: 100%;
+            }
+
+            .category-button {
+                width: auto;
+                flex: 1 1 40%;
+                text-align: center;
+                margin: 0;
+            }
+
+            .Reigen-hero {
+                grid-template-columns: 110px 1fr;
+            }
+
+            .Reigen-picture {
+                width: 105px;
+                height: 105px;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .Reigen-hero {
+                grid-template-columns: 1fr;
+                justify-items: center;
+                text-align: center;
+            }
+
+            .Reigen-description h2 {
+                font-size: 24px;
+            }
+
+            .chat-messages {
+                height: 380px;
+                padding: 12px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .chat-input-row {
+                flex-direction: column;
+            }
+
+            .send-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+
+    <main class="scrapbook-board">
+
+        <div class="top-tape">✿ Reigen-El psíquico más grande del siglo XXI ✿</div>
+
+        <nav class="main-navigation">
+            <a href="index.html" class="nav-item"><i class="bi bi-house-heart"></i> Inicio</a>
+            <a href="derecho.html" class="nav-item"><i class="bi bi-book-heart"></i> Derechos</a>
+            <a href="mitos.html" class="nav-item"><i class="bi bi-lightbulb"></i> Mitos</a>
+            <a href="mapa.html" class="nav-item"><i class="bi bi-geo-alt"></i> Mapa</a>
+            <a href="chatbot.html" class="nav-item active"><i class="bi bi-chat-dots"></i> Reigen</a>
+            <a href="cuestionario.html" class="nav-item"><i class="bi bi-patch-question"></i> Evaluaciones</a>
+            <a href="estadisticas.html" class="nav-item"><i class="bi bi-bar-chart-line"></i> Estadísticas</a>
+            <a href="opiniones.html" class="nav-item"><i class="bi bi-chat-square-heart"></i> Opiniones</a>
+            <a href="registrar.html" class="nav-item"><i class="bi bi-person-lock"></i> Acceso</a>
+        </nav>
+
+        <section class="Reigen-hero">
+
+            <div class="Reigen-picture">
+                <img src="img/reigen.jpg" alt="Reigen-El psíquico más grande del siglo XXI">
+            </div>
+
+            <div class="Reigen-description">
+                <span class="Reigen-status">
+                    <span class="status-dot"></span>
+                    Disponible para orientarte
+                </span>
+
+                <h2>¡Hola! Soy Reigen (=^･ω･^=)</h2>
+
+                <p>
+                    Estoy aquí para ayudarte a encontrar información
+                    confiable sobre salud sexual, derechos y bienestar.
+                </p>
+
+                <strong>(♡) Pregunta con confianza.</strong>
+            </div>
+
+        </section>
+
+        <section class="chat-layout">
+
+            <aside class="chat-sidebar">
+
+                <h3>Explora un tema</h3>
+
+                <button class="category-button active"
+                    onclick="showCategory('general', this)">
+                    (｡•̀ᴗ-) General
+                </button>
+
+                <button class="category-button"
+                    onclick="showCategory('anticonceptivos', this)">
+                    (♡) Anticonceptivos
+                </button>
+
+                <button class="category-button"
+                    onclick="showCategory('derechos', this)">
+                    (・・?) Derechos
+                </button>
+
+                <button class="category-button"
+                    onclick="showCategory('salud', this)">
+                    (✿) Salud
+                </button>
+
+                <button class="category-button"
+                    onclick="showCategory('emociones', this)">
+                    (´｡• ᵕ •｡`) Emociones
+                </button>
+
+                <button class="category-button"
+                    onclick="showCategory('otros', this)">
+                    (★) Otros
+                </button>
+
+                <div class="otros-music-status" id="otrosMusicStatus" aria-live="polite">
+                    ⡞⠳⣄⣀⣠⠞⢷ ֹ۪
+                    <button type="button" class="otros-music-play" id="otrosMusicFallback" onclick="playOtrosMusic()">
+                        Reproducir música
+                    </button>
+                </div>
+
+                <div class="mt-3 text-center">
+                    <div class="Reigen-picture mx-auto" style="width:100px;height:100px;">
+                        <img src="img/teruki.jpg" alt="Reigen">
+                    </div>
+                    <small>Reigen está para orientarte</small>
+                </div>
+
+            </aside>
+
+            <div class="chat-main">
+
+                <div class="chat-topbar">
+                    <strong>(=^･ω･^=) Reigen</strong>
+
+                    <button class="clear-chat" onclick="clearChat()">
+                        <i class="bi bi-trash3"></i> Limpiar
+                    </button>
+                </div>
+
+                <div class="chat-messages" id="chatBox">
+
+                    <div class="message">
+                        <div class="message-avatar">
+                            <img src="img/reigen.jpg" alt="Reigen">
+                        </div>
+
+                        <div class="message-content">
+                            <span class="message-name">Reigen-El psíquico más grande del siglo XXI</span>
+                            ¡Hola! Me alegra que estés aquí.
+                            Puedes seleccionar un tema o escribir
+                            directamente tu pregunta.
+                            <br>
+                            (｡•̀ᴗ-)✧
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="typing" id="typingIndicator">
+                    Reigen está escribiendo...
+                    (．．)
+                </div>
+
+                <div class="quick-questions" id="quickQuestions">
+
+                    <button class="quick-question"
+                        onclick="sendChatMessage('¿Qué métodos anticonceptivos existen?')">
+                        Métodos anticonceptivos
+                    </button>
+
+                    <button class="quick-question"
+                        onclick="sendChatMessage('¿Cuáles son mis derechos sexuales?')">
+                        Mis derechos
+                    </button>
+
+                    <button class="quick-question"
+                        onclick="sendChatMessage('¿Dónde puedo recibir atención médica?')">
+                        Atención médica
+                    </button>
+
+                </div>
+
+                <div class="chat-input-area">
+
+                    <div class="chat-input-row">
+
+                        <input
+                            type="text"
+                            id="chatInput"
+                            placeholder="Escribe tu pregunta..."
+                            autocomplete="off"
+                            onkeydown="if(event.key === 'Enter') sendChatMessage()"
+                        >
+
+                        <button class="send-button" onclick="sendChatMessage()">
+                            Enviar <i class="bi bi-send"></i>
+                        </button>
+
+                    </div>
+
+                    <small class="d-block mt-2 text-center">
+                        No compartas datos personales que te pueden hakiar.
+                        (♡)
+                    </small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="chat-warning">
+            <strong>(｡•̀ᴗ-)✧ Información importante</strong>
+            <p class="mb-0">
+                Reigen es una herramienta educativa y no sustituye
+                la atención de profesionales de la salud. Si estás
+                en peligro inmediato, busca ayuda de una persona
+                de confianza o de los servicios de emergencia.
+            </p>
+        </div>
+
+        <footer class="main-footer mt-4">
+            <p>
+                ♡ EduSex · CECyTO Villa Victoria ·
+                <span class="currentYear"></span> ♡
+            </p>
+        </footer>
+
+    </main>
+</div>
+
+<audio id="otrosMusic" src="audio/GO GO REIGEN EXTENDED - Mob psycho 100 OST.mp3" preload="auto" loop></audio>
+
+<script src="js/app.js"></script>
+
+<script>
+    const categoryQuestions = {
+        general: [
+            '¿Qué métodos anticonceptivos existen?',
+            '¿Cuáles son mis derechos sexuales?',
+            '¿Dónde puedo recibir atención médica?',
+            '¿Qué hago si tengo miedo de preguntar algo?'
+        ],
+        anticonceptivos: [
+            '¿Qué métodos anticonceptivos existen?',
+            '¿Cuáles ayudan a prevenir ITS?',
+            '¿Cuáles puedo conseguir gratis?',
+            '¿Dónde puedo conseguir orientación?'
+        ],
+        derechos: [
+            '¿Cuáles son mis derechos sexuales?',
+            '¿Necesito permiso de mis padres para recibir orientación?',
+            '¿Dónde puedo recibir atención confidencial?'
+        ],
+        salud: [
+            '¿Qué son las infecciones de transmisión sexual?',
+            '¿Dónde puedo hacerme una prueba?',
+            '¿Qué hago si tuve una relación sin protección?'
+        ],
+        emociones: [
+            'Tengo miedo y necesito orientación',
+            '¿Cómo puedo hablar con alguien de confianza?',
+            '¿Qué hago si alguien me está presionando?'
+        ],
+        otros: [
+            '¿Qué servicios ofrece la Oficina de Consultoría Espiritual?',
+            '¿Cómo consigues nuevos clientes?',
+            '¿Cuánto cuesta una consulta?',
+            '¿Qué haces cuando un cliente no queda satisfecho?',
+            '¿Cómo investigas un caso antes de aceptarlo?',
+            '¿Qué haces para convencer a un cliente indeciso?',
+            '¿Cómo anuncias tu negocio?',
+            '¿Qué incluye una limpieza espiritual?',
+            '¿De verdad sabes hacer masajes?',
+            '¿Cómo distingues un problema real de una exageración?',
+            '¿Qué haces cuando un cliente no quiere pagar?',
+            '¿Cuál es tu técnica para negociar?',
+            '¿Qué es lo más difícil de tener tu propio negocio?',
+            '¿Cómo organizas tu agenda de consultas?',
+            '¿Qué harías si tu oficina pierde clientes?',
+            '¿Cuál es tu comida favorita después del trabajo?',
+            '¿Dónde te gusta descansar después de trabajar?',
+            '¿Qué consejo darías a alguien que quiere emprender?'
+        ]
+    };
+
+    function addMessage(text, type) {
+        const chatBox = document.getElementById('chatBox');
+        if (!chatBox) return;
+
+        const message = document.createElement('div');
+        message.className = 'message ' + (type === 'user' ? 'user' : '');
+
+        if (type === 'user') {
+            const content = document.createElement('div');
+            content.className = 'message-content';
+
+            const name = document.createElement('span');
+            name.className = 'message-name';
+            name.textContent = 'Tú';
+
+            const textNode = document.createElement('div');
+            textNode.textContent = text;
+
+            content.append(name, textNode);
+            message.appendChild(content);
+        } else {
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+
+            const img = document.createElement('img');
+            img.src = 'img/reigen.jpg';
+            img.alt = 'Reigen';
+
+            avatar.appendChild(img);
+
+            const content = document.createElement('div');
+            content.className = 'message-content';
+
+            const name = document.createElement('span');
+            name.className = 'message-name';
+            name.textContent = 'Reigen Arataka · Consultor espiritual';
+
+            const textNode = document.createElement('div');
+            textNode.textContent = text;
+
+            content.append(name, textNode);
+            message.append(avatar, content);
+        }
+
+        chatBox.appendChild(message);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function getReigenReply(question) {
+        const q = question.toLowerCase();
+
+        // Respuestas educativas: tono seguro, directo y con humor de Reigen.
+        if (/método|anticoncept|condón|condon|implante|diu|pastilla/.test(q)) {
+            return `Bien, empecemos por lo importante. No necesitas comprar el primer producto que alguien te recomiende en internet. Hay varios métodos: condón externo e interno, implante, DIU, pastillas e inyecciones, entre otros.
+
+El condón es especialmente importante porque ayuda a prevenir embarazos y reduce el riesgo de muchas ITS. Los métodos hormonales y el DIU previenen embarazos, pero no protegen contra ITS.
+
+Mi consejo profesional: no elijas a ciegas. Pide orientación a personal de salud para encontrar una opción adecuada para ti. ¡Una decisión informada siempre es mejor que improvisar!`;
+        }
+
+        if (/derecho|permiso|padres|mamá|mama|papá|papa|confidencial/.test(q)) {
+            return `Escúchame bien. Tener dudas no te quita ningún derecho. Tienes derecho a recibir información clara, trato digno, privacidad y orientación en salud sexual y reproductiva.
+
+En México, la NOM-047-SSA2-2015 establece criterios para la atención de adolescentes de 10 a 19 años. Puedes acercarte a los servicios de salud y preguntar por atención amigable para adolescentes.
+
+Y una cosa más: nadie debe presionarte, humillarte ni decidir por ti. ¿Entendido? No necesitas sentir vergüenza por pedir información.`;
+        }
+
+        if (/its|infecci|prueba|síntoma|sintoma|vih|vph|sífilis|sifilis/.test(q)) {
+            return `Una ITS es una infección que puede transmitirse principalmente por contacto sexual. Algunas no presentan síntomas, así que no, no puedes saber si alguien tiene una ITS solo por su apariencia. Ese método de diagnóstico es una basura.
+
+El uso correcto del condón reduce el riesgo de muchas ITS y las pruebas permiten detectar infecciones. Si tienes una preocupación concreta, acude a un centro de salud. No te automediques ni retrases la atención por vergüenza.`;
+        }
+
+        if (/embarazo|sin protección|sin proteccion|retraso|emergencia/.test(q)) {
+            return `De acuerdo. Primero, nada de entrar en pánico ni de seguir consejos milagrosos de internet. Si hubo una relación sin protección o falló el método, busca orientación médica cuanto antes para conocer las opciones disponibles, incluida la anticoncepción de emergencia cuando corresponda.
+
+Una prueba de embarazo debe hacerse en el momento adecuado; el personal de salud puede orientarte. No uses remedios caseros: no son métodos anticonceptivos.
+
+Y si hubo violencia, presión o no diste tu consentimiento, eso es importante y mereces apoyo inmediato de una persona de confianza y de servicios especializados.`;
+        }
+
+        if (/miedo|ansiedad|triste|presion|presión|oblig|violencia|confianza/.test(q)) {
+            return `Oye. Mírame un momento: no tienes que resolver todo en cinco minutos. Respira, identifica qué necesitas y busca a alguien de confianza que te escuche sin juzgarte.
+
+Si alguien te está presionando para hacer algo que no quieres, puedes decir que no. El consentimiento debe ser libre y puedes cambiar de opinión. Si estás en peligro, aléjate si puedes y pide ayuda a una persona adulta de confianza o a los servicios de emergencia.
+
+No voy a fingir que una frase motivacional arregla todo. Pero pedir ayuda es una decisión inteligente, no una debilidad.`;
+        }
+
+        if (/dónde|donde|centro|clínica|clinica|hospital|villa victoria|atención médica|atencion medica/.test(q)) {
+            return `Para atención médica, lo más seguro es acudir a una unidad de salud de tu localidad y preguntar por Servicios Amigables para Adolescentes. Ahí pueden orientarte sobre anticoncepción, prevención de ITS y salud sexual.
+
+No voy a inventarte horarios ni teléfonos. Verifica directamente con la unidad de salud antes de trasladarte. Una buena consultoría no vende datos inventados.`;
+        }
+
+        if (/nuevo cliente|conseguir cliente|atraer cliente|clientes|publicidad|anunciar|promocion|promoción|marketing/.test(q)) {
+            return `¡Una pregunta de negocios! Por fin alguien interesado en los asuntos verdaderamente importantes.\n\nLa clave es que el cliente sepa que existe un profesional capaz de escuchar su problema y ofrecerle una solución. Un anuncio llamativo, una tarjeta de presentación bien diseñada y una explicación convincente hacen maravillas. Mi oficina no se construyó sola, ¿sabes?\n\nEso sí: una cosa es promocionar tus servicios y otra prometer resultados imposibles. La confianza del cliente es el activo más valioso de cualquier negocio. ¡Y mi reputación está en juego!`;
+        }
+
+        if (/cuánto|cuanto|precio|costo|cuesta|tarifa|pagar|pago|dinero|caro|barato/.test(q)) {
+            return `Los precios dependen del tipo de consulta, el tiempo necesario y la complejidad del caso. No voy a darte una cifra al azar: primero escucho al cliente, explico qué puedo ofrecer y aclaro el costo antes de empezar.\n\nUn consultor serio no sorprende al cliente con cargos misteriosos al final. Bueno... al menos no debería. ¡La transparencia también vende!`;
+        }
+
+        if (/insatisfech|queja|reclam|mal servicio|devoluci|reembolso|enojad/.test(q)) {
+            return `Primero dejo que el cliente hable. Interrumpirlo solo empeora las cosas y, además, necesito entender qué salió mal.\n\nDespués reviso lo que se prometió, lo que realmente se hizo y qué solución es razonable. Si cometí un error, lo corrijo. Si el cliente esperaba algo que nunca ofrecí, se lo explico con calma.\n\n¡La mejor estrategia para conservar un negocio es no tratar a cada queja como si fuera un ataque personal! Aunque debo admitir que algunos clientes ponen a prueba la paciencia de cualquiera.`;
+        }
+
+        if (/investig|analiz|examinar|revisar|caso|pista|prueba|evidencia/.test(q)) {
+            return `Antes de aceptar un caso, hago preguntas. ¿Cuándo empezó el problema? ¿Dónde ocurre? ¿Quién lo ha observado? ¿Hay fotografías, testimonios o algún detalle que se repita?\n\nNo se puede llegar a una conclusión solo porque alguien diga «¡es un espíritu!». Hay que revisar el lugar, observar el entorno y descartar explicaciones normales. Una corriente de aire, una tubería vieja o una sombra pueden parecer muy misteriosas cuando uno está asustado.\n\nMi método es sencillo: escuchar, investigar y después presentar una solución. En ese orden.`;
+        }
+
+        if (/convencer|persuad|indecis|negoci|vender|trato|acuerdo/.test(q)) {
+            return `La negociación es una cuestión de conversación. Primero averiguo qué necesita la otra persona; luego explico cómo mi servicio puede ayudarle y respondo sus dudas. No sirve de nada hablar sin parar si no has entendido el problema.\n\nTambién hay que saber cuándo dejar de insistir. Un cliente debe poder decidir sin presión. ¡Un buen consultor convence con argumentos, no obligando a nadie!\n\nY, por supuesto, una presentación impecable ayuda. La primera impresión cuenta.`;
+        }
+
+        if (/agenda|horario|organiza|organizar|cita|reserv|tiempo|oficina/.test(q)) {
+            return `Mi agenda se organiza según las citas y la urgencia de cada consulta. Primero confirmo qué necesita el cliente, cuánto puede durar la visita y qué materiales debo llevar.\n\nTambién reservo tiempo para contestar llamadas, preparar anuncios, revisar casos y mantener la oficina presentable. ¡No creas que dirigir un negocio consiste en sentarse y esperar a que llegue el dinero!\n\nAunque, si alguien quiere traerme una bondiola durante el descanso, puedo hacer una excepción.`;
+        }
+
+        if (/no quiere pagar|no paga|debe dinero|deuda|moroso|gratis/.test(q)) {
+            return `¡Ah, el clásico problema del cliente que olvida la parte del pago! Por eso las condiciones deben explicarse antes de comenzar: qué servicio se ofrece, cuánto cuesta y cuándo se paga.\n\nSi hay un desacuerdo, lo hablo con calma y reviso lo que acordamos. Nada de amenazas ni escenas dramáticas. Un negocio necesita límites claros y registros ordenados.\n\nY un consejo: no confundas ser amable con trabajar gratis por obligación. ¡El tiempo de un profesional también tiene valor!`;
+        }
+
+        if (/emprend|negocio|empresa|propio|abrir|iniciar|fracasa|pierde clientes|competencia/.test(q)) {
+            return `¿Quieres abrir un negocio? Entonces escucha: identifica qué problema vas a resolver, quién necesita ese servicio, cuánto te costará ofrecerlo y cómo vas a conseguir clientes. Después calcula tus gastos. ¡No puedes pagar el alquiler con aplausos!\n\nEmpieza con servicios que puedas cumplir de verdad. Lleva tus cuentas, cumple tus horarios y no prometas habilidades que no tienes. Una reputación se construye con trabajo constante.\n\nYo empecé con una oficina, un letrero y una confianza absolutamente justificada en mi talento comercial. Bueno... la confianza llegó antes que los clientes.`;
+        }
+
+        if (/limpieza|sal|exorc|fantasma|espíritu|espiritu|ritual/.test(q)) {
+            return `La limpieza espiritual es uno de los servicios más llamativos de mi oficina. Primero escucho el relato del cliente y reviso el lugar. Después puedo hacer una demostración teatral con sal, gestos solemnes y una presentación que transmita tranquilidad.\n\nPero no voy a venderte humo: la sal no demuestra que exista un espíritu ni sustituye una revisión médica, técnica o profesional cuando hace falta. Si el problema es una instalación eléctrica, una fuga o una situación de salud, se llama al especialista correspondiente.\n\n¡Un consultor competente sabe distinguir entre espectáculo y solución!`;
+        }
+
+        if (/masaje|hombro|espalda|tensión|tension|relaj/.test(q)) {
+            return `También ofrezco masajes para aliviar la tensión cotidiana. La idea es ayudar a que el cliente se relaje, no hacer milagros ni diagnosticar lesiones.\n\nSi hay dolor fuerte, persistente o una lesión, corresponde acudir a un profesional sanitario. No voy a arriesgar la salud de un cliente por presumir de mis habilidades. ¡La reputación de la oficina primero!`;
+        }
+
+        if (/servicio|oficina|fantasma/.test(q)) {
+            return `¡Por fin alguien pregunta por la prestigiosa Oficina de Consultoría Espiritual y Servicios Varios de Reigen Arataka!
+
+Ofrecemos asesoría motivacional, orientación para organizar tus problemas, edición de fotografías para eliminar supuestas apariciones, y demostraciones teatrales de purificación con sal. También puedo recomendarte una pausa y unos ejercicios suaves si estás tenso.
+
+Ahora, una aclaración: no tengo poderes psíquicos comprobados y no realizo exorcismos reales. Si hay un problema médico, emocional o de seguridad, lo atendemos con profesionales adecuados. ¡La reputación de mi oficina depende de saber cuándo llamar a un especialista!`;
+        }
+
+        if (/equivoc|error|mentir|admitir/.test(q)) {
+            return `¿Yo? Por supuesto que también puedo equivocarme. Soy un profesional, no una máquina infalible. La diferencia está en reconocer el problema, corregirlo y seguir adelante.
+
+Aunque, naturalmente, prefiero investigar antes de anunciar una conclusión. Es una técnica básica de consultoría.`;
+        }
+
+        if (/comida|bondiola|favorita|costanera|muelle/.test(q)) {
+            return `Una buena bondiola y un paseo por la costanera. Eso sí que es aprovechar el día. No todo en la vida puede ser trabajo, espíritus y clientes que no leen las condiciones del servicio.
+
+¡Hasta un consultor de mi categoría necesita descansar!`;
+        }
+
+        if (/bondiola|comida|favorita|costanera|muelle|descansar/.test(q)) {
+            return `Después de una jornada atendiendo clientes, una buena bondiola es una recompensa perfectamente razonable. Y si puedo comerla cerca de la costanera, mucho mejor.\n\nUn empresario debe saber cuándo trabajar y cuándo descansar. ¡No se puede mantener una imagen profesional con el estómago vacío!`;
+        }
+
+        if (/error|equivoc|fall|admitir|mentir/.test(q)) {
+            return `¿Que si me equivoco? Naturalmente, soy humano. Lo importante es revisar los hechos y corregir el rumbo cuando hace falta.\n\nEn mi negocio procuro no anunciar una conclusión antes de investigar. A veces una explicación sencilla resuelve lo que parecía un caso extraordinario. Y eso también es parte del trabajo.`;
+        }
+
+        if (/respeto|igual|superior|poderes|psíquic|psiquic|cliente merece/.test(q)) {
+            return `Tener poderes psíquicos, talento o cualquier otra habilidad no te vuelve superior a los demás. La gente que piensa así suele olvidar cómo funciona el mundo real.
+
+Cada persona merece respeto. Lo que haces con tus capacidades importa mucho más que presumir de ellas. Y eso, querido cliente, no tiene tarifa.`;
+        }
+
+        return `Un momento, un momento. En la Oficina de Consultoría Espiritual y Servicios Varios no damos respuestas improvisadas. Primero escucho al cliente, aclaro qué necesita y después propongo un plan.
+
+Si tu consulta es sobre mi negocio, puedo explicarte cómo consigo clientes, organizo citas, investigo casos, preparo presupuestos y atiendo reclamaciones. Si es una duda de salud o bienestar, también puedo orientarte con información responsable y decirte cuándo acudir a un especialista.
+
+Ahora, adelante. La consulta inicial es breve... ¡mi tiempo profesional tiene valor!`;
+    }
+
+    window.sendChatMessage = function(customText = null) {
+        const input = document.getElementById('chatInput');
+        const text = (customText || (input ? input.value : '')).trim();
+        if (!text) return;
+
+        addMessage(text, 'user');
+        if (input) input.value = '';
+
+        const typing = document.getElementById('typingIndicator');
+        if (typing) typing.classList.add('visible');
+
+        window.setTimeout(() => {
+            if (typing) typing.classList.remove('visible');
+            addMessage(getReigenReply(text), 'bot');
+        }, 650);
+    };
+
+    function showReigenServices(question) {
+        window.sendChatMessage(question);
+    }
+
+    function showCategory(category, button) {
+        document.querySelectorAll('.category-button').forEach(item => {
+            item.classList.remove('active');
+        });
+
+        if (button) button.classList.add('active');
+
+        if (category === 'otros') {
+            if (typeof playOtrosMusic === 'function') playOtrosMusic();
+        } else {
+            if (typeof stopOtrosMusic === 'function') stopOtrosMusic();
+        }
+
+        const container = document.getElementById('quickQuestions');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        (categoryQuestions[category] || []).forEach(question => {
+            const questionButton = document.createElement('button');
+            questionButton.className = 'quick-question';
+            questionButton.textContent = question;
+            questionButton.onclick = () => window.sendChatMessage(question);
+            container.appendChild(questionButton);
+        });
+    }
+
+    function clearChat() {
+        const chatBox = document.getElementById('chatBox');
+        if (!chatBox) return;
+
+        chatBox.innerHTML = '';
+        addMessage('Bien. Empezamos de nuevo. Procura formular una pregunta concreta; mi tiempo es valioso, pero haré una excepción.', 'bot');
+    }
+
+    // Preguntas iniciales de la categoría general.
+    const firstCategoryButton = document.querySelector('.category-button');
+    if (firstCategoryButton) showCategory('general', firstCategoryButton);
+</script>
+
+</body>
+</html>
