@@ -1,1028 +1,515 @@
 
 const panel = document.getElementById('panelContent');
-const session = JSON.parse(localStorage.getItem('educsex_session') || 'null');
 
-const getList = key => {
-    try {
-        return JSON.parse(localStorage.getItem(key) || '[]');
-    } catch {
-        return [];
-    }
-};
-
-const ADMIN_DEMO_EMAIL = 'papoepremium@gmail.com';
-
-function panelEscape(value) {
-    return String(value).replace(/[&<>"']/g, c => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    }[c]));
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char]));
 }
 
-function logout() {
-    localStorage.removeItem('educsex_session');
-    window.location.href = 'registrar.html';
+async function cerrarSesion() {
+    const { error } = await window.supabaseClient.auth.signOut();
+    if (error) alert(`No se pudo cerrar sesión: ${error.message}`);
+    else window.location.href = 'registrar.html';
 }
 
+async function cargarPanel() {
+    const { data: userData, error: userError } = await window.supabaseClient.auth.getUser();
 
-/* ========================================
-   ESTILOS DEL PANEL
-======================================== */
-
-const style = document.createElement('style');
-
-style.textContent = `
-
-.admin-banner {
-    position: relative;
-    width: 100%;
-    min-height: 300px;
-    display: flex;
-    align-items: center;
-    padding: 30px;
-    margin-bottom: 25px;
-    overflow: hidden;
-    background: #FFE8ED;
-    border: 3px solid #514546;
-    border-radius: 25px;
-    box-shadow: 0 7px 0 rgba(81,69,70,.15);
-}
-
-.admin-banner-image {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    z-index: 0;
-    display: block;
-}
-
-.admin-banner-copy {
-    position: relative;
-    z-index: 2;
-    max-width: 650px;
-    padding: 15px;
-}
-
-.admin-banner .little-label {
-    display: inline-block;
-    padding: 8px 15px;
-    color: #754B43;
-    background: #FFF9EE;
-    border: 2px solid #754B43;
-    border-radius: 25px;
-    font-weight: 900;
-    font-size: 13px;
-}
-
-.admin-banner h1 {
-    margin: 15px 0;
-    color: #754B43;
-    font-family: 'Fredoka', sans-serif;
-    font-size: clamp(28px, 4vw, 45px);
-}
-
-.admin-banner p {
-    max-width: 550px;
-    color: #754B43;
-    font-weight: 800;
-    line-height: 1.6;
-}
-
-.admin-user-row {
-    display: flex;
-    align-items: end;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px;
-    margin: 12px 0;
-    border: 2px solid #ead5c7;
-    border-radius: 18px;
-    background: #fffaf2;
-}
-
-.admin-user-row label {
-    flex: 1 1 170px;
-    min-width: 0;
-    font-weight: 800;
-    color: #754b43;
-}
-
-.admin-user-row .form-control {
-    margin-top: 5px;
-}
-
-.admin-user-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.admin-user-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    padding: 14px 16px;
-    margin: 10px 0;
-    border: 2px solid #ead5c7;
-    border-radius: 18px;
-    background: #fffaf2;
-}
-
-.admin-user-card p {
-    margin: 3px 0 0;
-    overflow-wrap: anywhere;
-}
-
-.admin-section-note {
-    color: #795f5a;
-    font-size: .94rem;
-}
-
-.panel-image {
-    max-width: 100%;
-    height: auto;
-    object-fit: contain;
-}
-
-@media(max-width:650px) {
-    .admin-banner {
-        min-height: 260px;
-        padding: 15px;
+    if (userError || !userData.user) {
+        panel.innerHTML = `<article class="paper-card text-center"><h2>Necesitas iniciar sesión</h2><p>Entra a tu cuenta para ver tu panel personal.</p><a class="scrap-button pink-button" href="registrar.html">Ir al acceso</a></article>`;
+        return;
     }
 
-    .admin-user-card {
-        align-items: flex-start;
-        flex-direction: column;
+    const user = userData.user;
+    window.currentAdminUserId = user.id;
+    const nombre = user.user_metadata?.nombre || user.email;
+
+    // Consultar el rol real guardado en Supabase.
+    const { data: roleData, error: roleError } = await window.supabaseClient
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+    if (roleError) {
+        console.error('No se pudo consultar el rol:', roleError.message);
+        panel.innerHTML = `<article class="paper-card"><h2>No se pudo verificar tu tipo de cuenta</h2><p>${escapeHTML(roleError.message)}</p></article>`;
+        return;
     }
-}
-`;
 
-document.head.appendChild(style);
+    const esAdmin = roleData?.role === 'admin';
+    const tipoPanel = esAdmin ? 'PANEL DE ADMINISTRACIÓN' : 'PANEL DE USUARIO';
 
+    const { data: perfil, error: perfilError } = await window.supabaseClient
+        .from('perfiles')
+        .select('nombre, foto_url')
+        .eq('id', user.id)
+        .maybeSingle();
 
-/* ========================================
-   COMPROBAR SESIÓN
-======================================== */
+    if (perfilError) console.error('No se pudo cargar el perfil:', perfilError.message);
 
-if (!session) {
+    let foto = perfil?.foto_url || '';
+
+    const avatar = foto
+        ? `<img id="profilePhoto" src="${escapeHTML(foto)}" alt="Foto de perfil">`
+        : `<div id="profilePhotoPlaceholder" class="profile-photo-placeholder">♡</div>`;
 
     panel.innerHTML = `
-        <article class="paper-card text-center">
-            <h2>Necesitas iniciar sesión</h2>
-            <p>Entra como usuario o administrador para ver tu panel.</p>
-            <a class="scrap-button pink-button" href="registrar.html">
-                Ir al acceso
-            </a>
-        </article>
-    `;
+        <style>
+            .profile-card{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:24px;background:#fff8f5;border:2px solid #ead5c7;border-radius:22px;margin:20px 0}
+            .profile-photo-wrap{width:142px;height:142px;border-radius:50%;overflow:hidden;border:5px solid #f3b7ce;background:#fff;display:grid;place-items:center;flex-shrink:0}
+            .profile-photo-wrap img{width:100%;height:100%;object-fit:cover}
+            .profile-photo-placeholder{font-size:65px;color:#e88eae}
+            .profile-details{flex:1;min-width:220px}
+            .profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+            #photoMessage{margin-top:10px;font-weight:700}
+        </style>
 
-
-/* ========================================
-   PANEL DE ADMINISTRACIÓN
-======================================== */
-
-} else if (session.role === 'admin') {
-
-    const users = getList('educsex_users')
-        .filter(user => user.role === 'user');
-
-    const admins = getList('educsex_admins');
-    const opinions = getList('educsex_opinions');
-    const scores = getList('educsex_scores');
-
-    panel.innerHTML = `
-
-        <!-- BANNER CON TU IMAGEN -->
-
-        <section class="admin-banner">
-
-            <img
-                src="img/nio.jpg"
-                class="admin-banner-image"
-                alt="Banner de administración EduSex"
-            >
-
-            <div class="admin-banner-copy">
-
-                <span class="little-label">
-                    ♡ PANEL DE ADMINISTRACIÓN ♡
-                </span>
-
-                <h1>
-                    ¡Hola, ${panelEscape(session.name)}!
-                </h1>
-
-                <p>
-                    Desde aquí puedes revisar la actividad,
-                    gestionar usuarios y administradores,
-                    y moderar las opiniones de la comunidad.
-                </p>
-
+        <section class="profile-card">
+            <div class="profile-photo-wrap">${avatar}</div>
+            <div class="profile-details">
+                <span class="little-label">MI PERFIL EDUSEX</span>
+                <h1>¡Hola, ${escapeHTML(perfil?.nombre || nombre)}!</h1>
+                <p>${escapeHTML(user.email)}</p>
+                <div class="profile-actions">
+                    <label for="profilePhotoInput" class="scrap-button pink-button" style="cursor:pointer">Elegir fotografía</label>
+                    <button id="removePhotoButton" class="scrap-button blue-button" type="button" ${foto ? '' : 'disabled'}>Quitar foto</button>
+                    <input id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                </div>
+                <p id="photoMessage" aria-live="polite">Elige una imagen JPG, PNG o WEBP de máximo 3 MB.</p>
             </div>
-
         </section>
-
-
-        <!-- ESTADÍSTICAS -->
-
-        <div class="panel-stats">
-
-            <article>
-                <strong>${users.length}</strong>
-                <span>Usuarios registrados</span>
-            </article>
-
-            <article>
-                <strong>${admins.length + 1}</strong>
-                <span>Administradores</span>
-            </article>
-
-            <article>
-                <strong>${opinions.filter(x => !x.hidden).length}</strong>
-                <span>Opiniones visibles</span>
-            </article>
-
-            <article>
-                <strong>${scores.length}</strong>
-                <span>Evaluaciones realizadas</span>
-            </article>
-
-        </div>
-
-
-        <!-- ADMINISTRADORES -->
-
-        <section class="paper-card">
-
-            <h2>
-                <i class="bi bi-person-gear"></i>
-                Gestión de administradores
-            </h2>
-
-            <p class="admin-section-note">
-                Agrega nuevas cuentas administrativas o elimina
-                administradores existentes.
-            </p>
-
-            <form id="addAdminForm" class="admin-user-row">
-
-                <label>
-                    Nombre completo
-                    <input
-                        class="form-control"
-                        name="name"
-                        placeholder="Nombre del administrador"
-                        required
-                    >
-                </label>
-
-                <label>
-                    Correo electrónico
-                    <input
-                        class="form-control"
-                        name="email"
-                        type="email"
-                        placeholder="admin@correo.com"
-                        required
-                    >
-                </label>
-
-                <label>
-                    Contraseña
-                    <input
-                        class="form-control"
-                        name="password"
-                        type="password"
-                        minlength="6"
-                        placeholder="Mínimo 6 caracteres"
-                        required
-                    >
-                </label>
-
-                <button
-                    class="scrap-button green-button"
-                    type="submit"
-                >
-                    <i class="bi bi-person-plus"></i>
-                    Agregar administrador
-                </button>
-
-            </form>
-
-            <div id="adminList" class="mt-3"></div>
-
-        </section>
-
-
-        <!-- USUARIOS -->
-
-        <section class="paper-card">
-
-            <h2>
-                <i class="bi bi-people-fill"></i>
-                Gestión de usuarios
-            </h2>
-
-            <p class="admin-section-note">
-                Modifica nombre, correo y contraseña.
-                También puedes eliminar cuentas.
-            </p>
-
-            <div id="adminUsers"></div>
-
-        </section>
-
-
-        <!-- OPINIONES -->
-
-        <section class="paper-card">
-
-            <h2>
-                <i class="bi bi-chat-heart-fill"></i>
-                Moderación de opiniones
-            </h2>
-
-            <div id="adminOpinions"></div>
-
-        </section>
-
-
-        <!-- EVALUACIONES -->
-
-        <section class="paper-card">
-
-            <h2>
-                <i class="bi bi-clipboard-data"></i>
-                Últimos resultados
-            </h2>
-
-            ${
-                scores.length
-                ? scores.slice(-10).reverse().map(x => `
-                    <p class="panel-row">
-                        <strong>${panelEscape(x.user)}</strong>
-                        <span>
-                            ${panelEscape(x.score)} / 100 ·
-                            ${panelEscape(x.date)}
-                        </span>
-                    </p>
-                `).join('')
-                : '<p>Aún no hay evaluaciones registradas.</p>'
-            }
-
-        </section>
-
-        <button
-            class="scrap-button pink-button"
-            onclick="logout()"
-        >
-            Cerrar sesión
-        </button>
-
-    `;
-
-    renderAdminList();
-    renderUsers();
-    renderOpinions();
-
-    document.getElementById('addAdminForm')
-        .addEventListener('submit', addAdmin);
-
-
-/* ========================================
-   PANEL DE USUARIO
-======================================== */
-
-} else {
-
-    const scores = getList('educsex_scores')
-        .filter(x => x.email ? x.email === session.email : x.user === session.name);
-
-    const opinions = getList('educsex_opinions')
-        .filter(x => x.name === session.name);
-
-    panel.innerHTML = `
 
         <section class="panel-welcome">
-
             <div>
-                <span class="little-label">PANEL DE USUARIO</span>
-                <h1>¡Hola, ${panelEscape(session.name)}!</h1>
-                <p>
-                    Consulta tus actividades y continúa aprendiendo
-                    en EduSex.
-                </p>
+                <span class="little-label">${tipoPanel}</span>
+                <h2>${esAdmin ? '¡Bienvenida, administradora!' : 'Tu espacio personal'}</h2>
+                <p>${esAdmin ? 'Tu cuenta tiene permisos de administración en EduSex.' : 'Consulta tus actividades y continúa aprendiendo en EduSex.'}</p>
             </div>
-
-            <img
-                class="panel-image"
-                src="img/ania.jpg"
-                alt="Ilustración de EduSex"
-            >
-
+            <img class="panel-image" src="img/ania.jpg" alt="Ilustración de EduSex">
         </section>
 
-
-        <div class="panel-stats">
-
-            <article>
-                <strong>${scores.length}</strong>
-                <span>Evaluaciones realizadas</span>
-            </article>
-
-            <article>
-                <strong>${opinions.length}</strong>
-                <span>Opiniones publicadas</span>
-            </article>
-
-        </div>
-
-
         <div class="panel-shortcuts">
-
             <a href="cuestionario.html" class="module-card module-green">
                 <img src="img/wiwi.jpg" alt="Evaluación">
                 <strong>Continuar aprendiendo</strong>
                 <small>Resolver evaluación</small>
             </a>
-
             <a href="opiniones.html" class="module-card module-pink">
                 <img src="img/RIALNOFAIK.jpg" alt="Opiniones">
                 <strong>Compartir opinión</strong>
                 <small>Participar en comunidad</small>
             </a>
-
         </div>
 
-
         <section class="paper-card">
-
-            <h2>Mi historial de evaluaciones</h2>
-
-            ${
-                scores.length
-                ? scores.slice().reverse().map(x => `
-                    <p class="panel-row">
-                        <strong>${panelEscape(x.date)}</strong>
-                        <span>${panelEscape(x.score)} / 100</span>
-                    </p>
-                `).join('')
-                : '<p>Aún no tienes resultados.</p>'
-            }
-
+            <h2>Mi cuenta</h2>
+            <p>Tipo de cuenta: <strong>${esAdmin ? 'Administradora' : 'Usuario'}</strong>.</p>
+            <p>Tu cuenta está vinculada a Supabase. Tu fotografía se guardará en tu perfil y aparecerá cuando vuelvas a iniciar sesión.</p>
         </section>
 
+        ${esAdmin ? `
+        <section class="paper-card admin-cms">
+            <span class="little-label">♡ ADMINISTRACIÓN DE CUENTAS ♡</span>
+            <h2>Usuarios y permisos</h2>
+            <p>Administra las cuentas registradas en EduSex: crea usuarios, actualiza sus datos, cambia sus roles o elimina cuentas.</p>
 
-        <section class="paper-card">
+            <div id="adminNotice" role="status" class="admin-notice" aria-live="polite"></div>
 
-            <h2>Editar mis datos</h2>
-
-            <form id="editProfileForm" class="profile-edit-form">
-
-                <label>
-                    Nombre completo
-                    <input
-                        class="form-control"
-                        id="editName"
-                        value="${panelEscape(session.name)}"
-                        required
-                    >
+            <h3>Crear cuenta</h3>
+            <form id="createUserForm" class="admin-form">
+                <label>Nombre
+                    <input name="name" class="form-control" required maxlength="120">
                 </label>
 
-                <label>
-                    Correo electrónico
-                    <input
-                        class="form-control"
-                        id="editEmail"
-                        type="email"
-                        value="${panelEscape(session.email)}"
-                        required
-                    >
+                <label>Correo
+                    <input name="email" class="form-control" type="email" required>
                 </label>
 
-                <label>
-                    Nueva contraseña (opcional)
-                    <input
-                        class="form-control"
-                        id="editPassword"
-                        type="password"
-                        minlength="6"
-                        placeholder="Deja vacío para conservarla"
-                    >
+                <label>Contraseña temporal
+                    <input name="password" class="form-control" type="password" minlength="8" required autocomplete="new-password">
                 </label>
 
-                <button class="scrap-button green-button" type="submit">
-                    Guardar cambios
-                </button>
+                <label>Rol
+                    <select name="role" class="form-select">
+                        <option value="user">Usuario</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                </label>
 
-                <p id="profileEditMessage" aria-live="polite"></p>
-
+                <div class="admin-form-actions">
+                    <button class="scrap-button green-button" type="submit">Crear cuenta</button>
+                </div>
             </form>
 
+            <div class="admin-users-heading">
+                <h3>Usuarios registrados</h3>
+                <button id="refreshUsersButton" class="scrap-button blue-button" type="button">Actualizar lista</button>
+            </div>
+
+            <div id="adminUserList">Cargando usuarios...</div>
         </section>
+        ` : ''}
 
-        <button class="scrap-button pink-button" onclick="logout()">
-            Cerrar sesión
-        </button>
-
+        <button id="logoutButton" class="scrap-button pink-button" type="button">Cerrar sesión</button>
     `;
 
-}
+    if (esAdmin) inicializarAdministracion(user);
 
+    // FOTO DE PERFIL
+    const input = document.getElementById('profilePhotoInput');
+    const message = document.getElementById('photoMessage');
 
-/* ========================================
-   FUNCIONES DE ADMINISTRACIÓN
-======================================== */
+    input.addEventListener('change', async () => {
+        const file = input.files?.[0];
+        if (!file) return;
 
+        const allowed = ['image/jpeg', 'image/png', 'image/webp'];
 
-/* MOSTRAR ADMINISTRADORES */
+        if (!allowed.includes(file.type)) {
+            message.textContent = 'Formato no válido. Usa JPG, PNG o WEBP.';
+            return;
+        }
 
-function renderAdminList() {
+        if (file.size > 3 * 1024 * 1024) {
+            message.textContent = 'La fotografía supera los 3 MB.';
+            return;
+        }
 
-    const area = document.getElementById('adminList');
-    if (!area) return;
+        message.textContent = 'Subiendo fotografía...';
 
-    const admins = getList('educsex_admins');
+        const extension = file.type === 'image/png'
+            ? 'png'
+            : file.type === 'image/webp' ? 'webp' : 'jpg';
 
-    const principal = `
-        <div class="admin-user-card">
-            <div>
-                <strong>Administrador EduSex (Principal)</strong>
-                <p>${ADMIN_DEMO_EMAIL}</p>
-            </div>
-            <span class="badge bg-success">Protegido</span>
-        </div>
-    `;
+        const path = `${user.id}/perfil.${extension}`;
 
-    const rows = admins.map(admin => {
+        const { error: uploadError } = await window.supabaseClient.storage
+            .from('fotos-perfil')
+            .upload(path, file, {
+                upsert: true,
+                contentType: file.type
+            });
 
-        const emailArg = encodeURIComponent(admin.email);
-        const current = admin.email === session.email;
+        if (uploadError) {
+            message.textContent = `No se pudo subir la foto: ${uploadError.message}`;
+            return;
+        }
 
-        return `
-            <div class="admin-user-card">
+        const { data: publicData } = window.supabaseClient.storage
+            .from('fotos-perfil')
+            .getPublicUrl(path);
 
-                <div>
-                    <strong>${panelEscape(admin.name)}</strong>
-                    <p>${panelEscape(admin.email)}</p>
-                </div>
+        const fotoUrl = `${publicData.publicUrl}?v=${Date.now()}`;
 
-                ${
-                    current
-                    ? '<span class="badge bg-info text-dark">Sesión activa</span>'
-                    : `
-                        <button
-                            class="scrap-button pink-button"
-                            type="button"
-                            onclick="deleteAdmin('${emailArg}')"
-                        >
-                            Eliminar
-                        </button>
-                    `
-                }
+        const { error: updateError } = await window.supabaseClient
+            .from('perfiles')
+            .update({ foto_url: fotoUrl })
+            .eq('id', user.id);
 
-            </div>
-        `;
+        if (updateError) {
+            message.textContent = `La foto se subió, pero no se pudo guardar en el perfil: ${updateError.message}`;
+            return;
+        }
 
-    }).join('');
+        document.querySelector('.profile-photo-wrap').innerHTML =
+            `<img id="profilePhoto" src="${escapeHTML(fotoUrl)}" alt="Foto de perfil">`;
 
-    area.innerHTML = principal + (
-        rows || '<p>No hay administradores adicionales.</p>'
-    );
-}
-
-
-/* AGREGAR ADMINISTRADOR */
-
-function addAdmin(event) {
-
-    event.preventDefault();
-
-    const form = event.currentTarget;
-
-    const name = form.elements.name.value.trim();
-    const email = form.elements.email.value.trim().toLowerCase();
-    const password = form.elements.password.value;
-
-    if (password.length < 6) {
-        return alert('La contraseña debe tener al menos 6 caracteres.');
-    }
-
-    const admins = getList('educsex_admins');
-    const users = getList('educsex_users');
-
-    const exists =
-        email === ADMIN_DEMO_EMAIL ||
-        email === 'admin@edusex.local' ||
-        admins.some(a => a.email.toLowerCase() === email) ||
-        users.some(u => u.email.toLowerCase() === email);
-
-    if (exists) {
-        return alert('Ese correo ya está registrado.');
-    }
-
-    admins.push({
-        name,
-        email,
-        password,
-        role: 'admin',
-        createdAt: new Date().toISOString()
+        document.getElementById('removePhotoButton').disabled = false;
+        foto = fotoUrl;
+        message.textContent = '¡Fotografía guardada correctamente!';
+        input.value = '';
     });
 
-    localStorage.setItem(
-        'educsex_admins',
-        JSON.stringify(admins)
-    );
+    document.getElementById('removePhotoButton').addEventListener('click', async () => {
+        if (!foto) return;
 
-    form.reset();
+        message.textContent = 'Quitando fotografía...';
 
-    alert('Administrador agregado correctamente.');
+        const { error: removeError } = await window.supabaseClient.storage
+            .from('fotos-perfil')
+            .remove([
+                `${user.id}/perfil.jpg`,
+                `${user.id}/perfil.png`,
+                `${user.id}/perfil.webp`
+            ]);
 
-    renderAdminList();
+        if (removeError) {
+            message.textContent = `No se pudo quitar la foto: ${removeError.message}`;
+            return;
+        }
+
+        const { error: updateError } = await window.supabaseClient
+            .from('perfiles')
+            .update({ foto_url: null })
+            .eq('id', user.id);
+
+        if (updateError) {
+            message.textContent = `No se pudo actualizar el perfil: ${updateError.message}`;
+            return;
+        }
+
+        document.querySelector('.profile-photo-wrap').innerHTML =
+            '<div class="profile-photo-placeholder">♡</div>';
+
+        document.getElementById('removePhotoButton').disabled = true;
+        foto = '';
+        message.textContent = 'Fotografía eliminada.';
+    });
+
+    document.getElementById('logoutButton').addEventListener('click', cerrarSesion);
 }
 
+/* ADMINISTRACIÓN EDUSEX: SOLO USUARIOS Y ADMINISTRADORES */
 
-/* ELIMINAR ADMINISTRADOR */
+function adminNotice(message, error = false) {
+    const el = document.getElementById('adminNotice');
 
-function deleteAdmin(encodedEmail) {
-
-    const email = decodeURIComponent(encodedEmail);
-
-    if (email === ADMIN_DEMO_EMAIL) {
-        return alert('No se puede eliminar el administrador principal.');
+    if (el) {
+        el.textContent = message;
+        el.className = `admin-notice ${error ? 'is-error' : 'is-ok'}`;
     }
-
-    if (session.email === email) {
-        return alert('No puedes eliminar tu propia sesión activa.');
-    }
-
-    if (!confirm(`¿Eliminar al administrador ${email}?`)) return;
-
-    const updated = getList('educsex_admins')
-        .filter(admin => admin.email !== email);
-
-    localStorage.setItem(
-        'educsex_admins',
-        JSON.stringify(updated)
-    );
-
-    renderAdminList();
 }
 
+async function adminRequest(action, payload = {}) {
+    const { data: sessionData } = await window.supabaseClient.auth.getSession();
+    const token = sessionData.session?.access_token;
 
-/* MOSTRAR USUARIOS */
+    if (!token) {
+        throw new Error('La sesión expiró. Inicia sesión de nuevo.');
+    }
 
-function renderUsers() {
+    const { data, error } = await window.supabaseClient.functions.invoke(
+        'admin-users',
+        {
+            body: { action, ...payload },
+            headers: { Authorization: `Bearer ${token}` }
+        }
+    );
 
-    const area = document.getElementById('adminUsers');
-    if (!area) return;
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
 
-    const users = getList('educsex_users')
-        .filter(user => user.role === 'user');
+    return data;
+}
 
-    area.innerHTML = users.length
-        ? users.map(user => {
+function inicializarAdministracion(currentUser) {
+    const style = document.createElement('style');
 
-            const emailArg = encodeURIComponent(user.email);
+    style.textContent = `
+        .admin-cms{margin-top:26px}
+        .admin-form,.admin-form-actions{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 22px}
+        .admin-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));padding:18px;background:#fff9f4;border:2px solid #ead5c7;border-radius:18px}
+        .admin-form label{font-weight:800;color:#754b43}
+        .admin-form label input,.admin-form label select{margin-top:5px}
+        .admin-notice{margin:10px 0;font-weight:800}
+        .admin-notice.is-error{color:#b42318}
+        .admin-notice.is-ok{color:#287a50}
+        .admin-item{padding:14px;margin:10px 0;background:#fffaf2;border:2px solid #ead5c7;border-radius:16px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+        .admin-item p{margin:4px 0;overflow-wrap:anywhere}
+        .admin-item-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+        .admin-account-item{display:block}
+        .admin-account-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;width:100%;margin-bottom:12px}
+        .admin-account-fields label{font-weight:800;color:#754b43}
+        .admin-account-fields input,.admin-account-fields select{margin-top:5px}
+        .admin-account-id{grid-column:1/-1;overflow-wrap:anywhere;color:#806b67}
+        .admin-users-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        .admin-cms h3{margin-top:18px;color:#754b43}
+        @media(max-width:600px){.admin-form{grid-template-columns:1fr}}
+    `;
+
+    document.head.appendChild(style);
+
+    document.getElementById('createUserForm')
+        ?.addEventListener('submit', crearUsuarioAdmin);
+
+    document.getElementById('refreshUsersButton')
+        ?.addEventListener('click', cargarUsuariosAdmin);
+
+    cargarUsuariosAdmin();
+}
+
+// CARGAR USUARIOS
+async function cargarUsuariosAdmin() {
+    const list = document.getElementById('adminUserList');
+    if (!list) return;
+
+    list.textContent = 'Cargando usuarios...';
+
+    try {
+        const result = await adminRequest('list');
+        const users = result.users || [];
+
+        list.innerHTML = users.map(u => {
+            const role = u.role === 'admin' ? 'admin' : 'user';
 
             return `
-                <form
-                    class="admin-user-row"
-                    onsubmit="saveAdminUser(event, '${emailArg}')"
-                >
+                <article class="admin-item admin-account-item">
+                    <div class="admin-account-fields">
+                        <label>Nombre
+                            <input class="form-control"
+                                data-account-name="${escapeHTML(u.id)}"
+                                value="${escapeHTML(u.name || '')}" required>
+                        </label>
 
-                    <label>
-                        Nombre
-                        <input
-                            class="form-control"
-                            name="name"
-                            value="${panelEscape(user.name)}"
-                            required
-                        >
-                    </label>
+                        <label>Correo
+                            <input class="form-control"
+                                data-account-email="${escapeHTML(u.id)}"
+                                type="email"
+                                value="${escapeHTML(u.email || '')}" required>
+                        </label>
 
-                    <label>
-                        Correo
-                        <input
-                            class="form-control"
-                            name="email"
-                            type="email"
-                            value="${panelEscape(user.email)}"
-                            required
-                        >
-                    </label>
+                        <label>Nueva contraseña
+                            <small>(déjala vacía para conservarla)</small>
+                            <input class="form-control"
+                                data-account-password="${escapeHTML(u.id)}"
+                                type="password"
+                                minlength="8"
+                                placeholder="Mínimo 8 caracteres">
+                        </label>
 
-                    <label>
-                        Nueva contraseña
-                        <input
-                            class="form-control"
-                            name="password"
-                            type="password"
-                            minlength="6"
-                            placeholder="Opcional"
-                        >
-                    </label>
+                        <label>Rol
+                            <select class="form-select" data-role-user="${escapeHTML(u.id)}">
+                                <option value="user" ${role === 'user' ? 'selected' : ''}>Usuario</option>
+                                <option value="admin" ${role === 'admin' ? 'selected' : ''}>Administrador</option>
+                            </select>
+                        </label>
 
-                    <div class="admin-user-actions">
-
-                        <button
-                            class="scrap-button green-button"
-                            type="submit"
-                        >
-                            Guardar
-                        </button>
-
-                        <button
-                            class="scrap-button pink-button"
-                            type="button"
-                            onclick="deleteAdminUser('${emailArg}')"
-                        >
-                            Eliminar
-                        </button>
-
+                        <small class="admin-account-id">ID: ${escapeHTML(u.id)}</small>
                     </div>
 
-                </form>
-            `;
+                    <div class="admin-item-actions">
+                        <button class="scrap-button blue-button"
+                            data-update-user="${escapeHTML(u.id)}"
+                            type="button">Guardar cambios</button>
 
-        }).join('')
-        : '<p>Aún no hay usuarios registrados.</p>';
+                        <button class="scrap-button pink-button"
+                            data-delete-user="${escapeHTML(u.id)}"
+                            type="button">Eliminar cuenta</button>
+                    </div>
+                </article>
+            `;
+        }).join('') || '<p>No hay usuarios registrados.</p>';
+
+        // GUARDAR CAMBIOS
+        list.querySelectorAll('[data-update-user]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.updateUser;
+
+                const name = list.querySelector(`[data-account-name="${id}"]`).value.trim();
+                const email = list.querySelector(`[data-account-email="${id}"]`).value.trim();
+                const password = list.querySelector(`[data-account-password="${id}"]`).value;
+                const role = list.querySelector(`[data-role-user="${id}"]`).value;
+
+                if (!name || !email) {
+                    adminNotice('Nombre y correo son obligatorios.', true);
+                    return;
+                }
+
+                if (password && password.length < 8) {
+                    adminNotice('La nueva contraseña debe tener al menos 8 caracteres.', true);
+                    return;
+                }
+
+                if (!['user', 'admin'].includes(role)) {
+                    adminNotice('Rol no válido.', true);
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = 'Guardando...';
+
+                try {
+                    await adminRequest('update', {
+                        user_id: id,
+                        name,
+                        email,
+                        password,
+                        role
+                    });
+
+                    adminNotice('Cuenta y permisos actualizados correctamente.');
+                    await cargarUsuariosAdmin();
+
+                } catch (e) {
+                    adminNotice(e.message, true);
+                    btn.disabled = false;
+                    btn.textContent = 'Guardar cambios';
+                }
+            });
+        });
+
+        // ELIMINAR CUENTAS
+        list.querySelectorAll('[data-delete-user]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.deleteUser;
+
+                if (id === currentUserId()) {
+                    adminNotice('No puedes eliminar tu propia cuenta administradora.', true);
+                    return;
+                }
+
+                if (!confirm('¿Eliminar definitivamente esta cuenta? Esta acción no se puede deshacer.')) {
+                    return;
+                }
+
+                try {
+                    await adminRequest('delete', { user_id: id });
+                    adminNotice('Cuenta eliminada correctamente.');
+                    await cargarUsuariosAdmin();
+
+                } catch (e) {
+                    adminNotice(e.message, true);
+                }
+            });
+        });
+
+    } catch (error) {
+        list.textContent = `No se pudo cargar la lista: ${error.message}. Revisa que desplegaste la función admin-users.`;
+    }
 }
 
+function currentUserId() {
+    return window.currentAdminUserId || '';
+}
 
-/* MODIFICAR USUARIO */
-
-function saveAdminUser(event, encodedOldEmail) {
-
+// CREAR CUENTAS
+async function crearUsuarioAdmin(event) {
     event.preventDefault();
 
-    const oldEmail = decodeURIComponent(encodedOldEmail);
     const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form).entries());
 
-    const name = form.elements.name.value.trim();
-    const email = form.elements.email.value.trim().toLowerCase();
-    const password = form.elements.password.value;
-
-    const users = getList('educsex_users');
-    const admins = getList('educsex_admins');
-
-    const index = users.findIndex(
-        user => user.email === oldEmail && user.role === 'user'
-    );
-
-    if (index < 0) {
-        return alert('No se encontró esa cuenta.');
-    }
-
-    const emailExists =
-        email === ADMIN_DEMO_EMAIL ||
-        email === 'admin@edusex.local' ||
-        admins.some(a => a.email.toLowerCase() === email) ||
-        users.some((user, i) =>
-            i !== index && user.email.toLowerCase() === email
-        );
-
-    if (emailExists) {
-        return alert('Ese correo ya está ocupado.');
-    }
-
-    if (password && password.length < 6) {
-        return alert('La contraseña debe tener al menos 6 caracteres.');
-    }
-
-    const oldName = users[index].name;
-
-    users[index].name = name;
-    users[index].email = email;
-
-    if (password) {
-        users[index].password = password;
-    }
-
-    localStorage.setItem(
-        'educsex_users',
-        JSON.stringify(users)
-    );
-
-    const scores = getList('educsex_scores').map(item =>
-        (item.email === oldEmail || (!item.email && item.user === oldName))
-            ? { ...item, user: name, email }
-            : item
-    );
-
-    localStorage.setItem(
-        'educsex_scores',
-        JSON.stringify(scores)
-    );
-
-    alert('Datos del usuario actualizados.');
-
-    renderUsers();
-}
-
-
-/* ELIMINAR USUARIO */
-
-function deleteAdminUser(encodedEmail) {
-
-    const email = decodeURIComponent(encodedEmail);
-
-    if (!confirm(
-        `¿Seguro que deseas eliminar al usuario ${email}?`
-    )) {
+    if (!['user', 'admin'].includes(data.role)) {
+        adminNotice('Rol no válido.', true);
         return;
     }
 
-    const updated = getList('educsex_users').filter(
-        user => !(user.email === email && user.role === 'user')
-    );
+    try {
+        await adminRequest('create', {
+            name: data.name,
+            email: data.email,
+            password: data.password,
+            role: data.role
+        });
 
-    localStorage.setItem(
-        'educsex_users',
-        JSON.stringify(updated)
-    );
+        form.reset();
+        adminNotice('Cuenta creada correctamente.');
+        await cargarUsuariosAdmin();
 
-    renderUsers();
-
-    alert('Usuario eliminado correctamente.');
+    } catch (error) {
+        adminNotice(error.message, true);
+    }
 }
 
+cargarPanel().catch(error => {
+    console.error(error);
 
-/* MOSTRAR OPINIONES */
-
-function renderOpinions() {
-
-    const area = document.getElementById('adminOpinions');
-    if (!area) return;
-
-    const opinions = getList('educsex_opinions');
-
-    area.innerHTML = opinions.length
-        ? opinions.slice().reverse().map(x => `
-
-            <div class="admin-opinion-row">
-
-                <div>
-                    <strong>${panelEscape(x.name)}</strong>
-                    <p>${panelEscape(x.text)}</p>
-
-                    ${
-                        x.image
-                        ? `<img src="${x.image}" alt="Imagen de opinión">`
-                        : ''
-                    }
-                </div>
-
-                <button
-                    class="scrap-button ${x.hidden ? 'green-button' : 'pink-button'}"
-                    onclick="toggleOpinion(${Number(x.id)})"
-                >
-                    ${x.hidden ? 'Mostrar' : 'Ocultar'}
-                </button>
-
-                <button
-                    class="scrap-button blue-button"
-                    onclick="deleteOpinion(${Number(x.id)})"
-                >
-                    Eliminar
-                </button>
-
-            </div>
-
-        `).join('')
-        : '<p>No hay opiniones publicadas.</p>';
-}
-
-
-/* OCULTAR O MOSTRAR OPINIÓN */
-
-function toggleOpinion(id) {
-
-    const items = getList('educsex_opinions');
-    const item = items.find(x => x.id === id);
-
-    if (item) item.hidden = !item.hidden;
-
-    localStorage.setItem(
-        'educsex_opinions',
-        JSON.stringify(items)
-    );
-
-    location.reload();
-}
-
-
-/* ELIMINAR OPINIÓN */
-
-function deleteOpinion(id) {
-
-    if (!confirm('¿Eliminar esta opinión?')) return;
-
-    const updated = getList('educsex_opinions')
-        .filter(x => x.id !== id);
-
-    localStorage.setItem(
-        'educsex_opinions',
-        JSON.stringify(updated)
-    );
-
-    location.reload();
-}
-
-
-/* ========================================
-   EDITAR PERFIL DE USUARIO
-======================================== */
-
-const editProfileForm = document.getElementById('editProfileForm');
-
-if (editProfileForm) {
-
-    editProfileForm.addEventListener('submit', event => {
-
-        event.preventDefault();
-
-        const name = document.getElementById('editName').value.trim();
-
-        const email = document
-            .getElementById('editEmail')
-            .value.trim()
-            .toLowerCase();
-
-        const password = document.getElementById('editPassword').value;
-
-        const users = getList('educsex_users');
-        const admins = getList('educsex_admins');
-
-        const index = users.findIndex(
-            user => user.email === session.email && user.role === 'user'
-        );
-
-        const message = document.getElementById('profileEditMessage');
-
-        if (index < 0) {
-            message.textContent = 'No se encontró la cuenta para actualizar.';
-            return;
-        }
-
-        const emailExists =
-            users.some((user, i) => i !== index && user.email === email) ||
-            admins.some(a => a.email === email) ||
-            email === ADMIN_DEMO_EMAIL ||
-            email === 'admin@edusex.local';
-
-        if (emailExists) {
-            message.textContent = 'Ese correo ya está registrado.';
-            return;
-        }
-
-        if (password && password.length < 6) {
-            message.textContent = 'La contraseña debe tener al menos 6 caracteres.';
-            return;
-        }
-
-        const oldName = users[index].name;
-
-        users[index].name = name;
-        users[index].email = email;
-
-        if (password) {
-            users[index].password = password;
-        }
-
-        localStorage.setItem(
-            'educsex_users',
-            JSON.stringify(users)
-        );
-
-        const scores = getList('educsex_scores').map(item =>
-            (item.email === session.email || (!item.email && item.user === oldName))
-                ? { ...item, user: name, email }
-                : item
-        );
-
-        localStorage.setItem(
-            'educsex_scores',
-            JSON.stringify(scores)
-        );
-
-        localStorage.setItem(
-            'educsex_session',
-            JSON.stringify({ ...session, name, email })
-        );
-
-        message.textContent = 'Tus datos se actualizaron correctamente.';
-
-        setTimeout(() => location.reload(), 700);
-
-    });
-
-}
-
+    panel.innerHTML = `
+        <article class="paper-card">
+            <h2>No se pudo cargar tu panel</h2>
+            <p>${escapeHTML(error.message)}</p>
+        </article>
+    `;
+});
